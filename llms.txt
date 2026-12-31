@@ -1,0 +1,4 @@
+# Comissão antes de março
+
+Calculadora PWA que mostra o que muda quando a comissão e fechada antes de março de 2027 e recebida depois, com clausulas para combinar por escrito.
+Fonte e recorte em data/fonte.json. Licença MIT.

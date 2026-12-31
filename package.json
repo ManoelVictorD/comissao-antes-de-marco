@@ -1,0 +1,22 @@
+{
+  "name": "comissao-antes-de-marco",
+  "version": "1.0.0",
+  "description": "Calculadora PWA que mostra o que muda quando a comissao e fechada antes de marco de 2027 e recebida depois, com clausulas para combinar por escrito.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test tests/core.test.mjs",
+    "lint": "node scripts/lint.mjs",
+    "check:frescor": "node scripts/check-frescor.mjs",
+    "fuzz": "node scripts/fuzz.mjs",
+    "perf-budget": "node scripts/perf-budget.mjs",
+    "links": "node scripts/verificar-links.mjs",
+    "design-lint": "node scripts/design-lint.mjs",
+    "build": "node scripts/build.mjs",
+    "mutation": "node scripts/mutation-check.mjs"
+  }
+}

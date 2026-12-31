@@ -1,0 +1,9 @@
+{
+  "name": "Comissão antes de março",
+  "short_name": "Comissão antes de março",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#fdf6ec",
+  "theme_color": "#b3541e",
+  "lang": "pt-BR"
+}
