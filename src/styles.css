@@ -33,3 +33,9 @@ footer{padding:1.2rem;text-align:center;opacity:.85} .oculto{display:none}
 .estado-vazio { border: 2px dashed var(--accent2); border-radius: var(--radius); padding: 1rem; }
 .estado-erro { border: 2px solid #b3261e; border-radius: var(--radius); padding: 1rem; font-weight: 700; }
 .estado-carregando { opacity: .75; }
+/* Reserva 2 linhas: a troca do texto de estado apos buscar a fonte nao
+   desloca formulario nem cards (CLS). */
+#estado { min-height: 3.1em; }
+@media (max-width: 640px) { #estado { min-height: 4.65em; } }
+main { grid-template-columns: minmax(0, 1fr); }
+.card { min-width: 0; }
