@@ -1,1 +1,13 @@
+# CODEOWNERS da calculadora de comissão: quem revisa o quê.
+# Workflows são superfície de segurança (A34): mudança neles passa pelo dono.
+/.github/workflows/ @ManoelVictorD
+# Caminhos de agente e IDE (A70): plantio futuro exige revisão do dono.
+/.claude/ @ManoelVictorD
+/.gemini/ @ManoelVictorD
+/.cursor/ @ManoelVictorD
+/.vscode/ @ManoelVictorD
+/.github/actions/ @ManoelVictorD
+# Núcleo da regra de virada e dados da fonte: revisão do dono.
+/src/core.js @ManoelVictorD
+/data/ @ManoelVictorD
 * @ManoelVictorD

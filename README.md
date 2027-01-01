@@ -1,8 +1,8 @@
 # Comissão antes de março
 
-Calculadora PWA que mostra o que muda quando a comissão e fechada antes de março de 2027 e recebida depois, com clausulas para combinar por escrito.
+Calculadora PWA que mostra o que muda quando a comissão é fechada antes de março de 2027 e recebida depois, com cláusulas para combinar por escrito.
 
-![CI](https://github.com/ManoelVictorD/comissão-antes-de-março/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/ManoelVictorD/comissao-antes-de-marco/actions/workflows/ci.yml/badge.svg)
 
 ## Dor que resolve
 
@@ -10,7 +10,7 @@ Cobranca de CBS e IBS adiada para 01/03/2027, com acordo homologado no STF em 21
 
 ## Como usar
 
-Abra a demonstração em https://manoelvictord.github.io/comissão-antes-de-março/ ou rode localmente:
+Abra a demonstração em https://manoelvictord.github.io/comissao-antes-de-marco/ ou rode localmente:
 
 ```bash
 npm test
@@ -30,3 +30,13 @@ Veja `SECURITY.md` e `THREAT-MODEL.md`. Canário de detecção A49 plantado nest
 ## Licença
 
 MIT.
+
+## Matriz de testes A65
+
+Camadas exercitadas neste repo, com evidência em `docs/MATRIZ-TESTES.md`:
+unidade e antecipatórios do núcleo, cobertura com threshold, mutação
+dirigida, fuzz, injeção de falha de rede, contrato de dados, links,
+console silencioso, axe, regressão visual em três viewports, SAST,
+segredos, dependências, SBOM e DAST agendado. Camada sem superfície
+neste produto estático local, como carga de servidor próprio, fica
+nomeada como N/A por superfície inexistente na matriz.

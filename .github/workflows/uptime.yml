@@ -1,0 +1,40 @@
+# Uptime da calculadora no Pages (A28), gratuito e sem serviço externo:
+# de hora em hora confere a página, o núcleo da virada e o security.txt
+# ao vivo. Falha abre issue única de alerta para o dono.
+name: Monitoramento (uptime)
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  issues: write
+jobs:
+  uptime:
+    name: uptime
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Página da calculadora responde e traz o título certo
+        run: |
+          html=$(curl -sf --max-time 15 https://manoelvictord.github.io/comissao-antes-de-marco/)
+          echo "$html" | grep -q "Comissão antes de março" || { echo "título ausente no HTML ao vivo"; exit 1; }
+          echo "$html" | grep -q "Content-Security-Policy" || { echo "CSP via meta ausente"; exit 1; }
+      - name: Núcleo e security.txt ao vivo
+        run: |
+          curl -sf --max-time 15 https://manoelvictord.github.io/comissao-antes-de-marco/src/core.js | grep -q "2027-03-01" || { echo "virada ausente no núcleo ao vivo"; exit 1; }
+          curl -sf --max-time 15 https://manoelvictord.github.io/comissao-antes-de-marco/.well-known/security.txt | grep -q "^Contact:" || { echo "security.txt sem Contact ao vivo"; exit 1; }
+          echo "uptime OK: página, núcleo e security.txt vivos"
+      - name: Abrir issue de alerta se ainda não houver
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          titulo="Monitoramento: comissao-antes-de-marco fora do ar"
+          abertas=$(gh issue list --repo "$GITHUB_REPOSITORY" --search "$titulo in:title state:open" --json number --jq length)
+          if [ "$abertas" = "0" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$titulo" --body "O uptime horário da calculadora falhou. Ver o run em Actions e o workflow Deploy Pages. Fechar quando o site voltar."
+          fi

@@ -1,0 +1,9 @@
+{
+  "descricao": "Mutantes dirigidos do núcleo da virada: cada um precisa morrer na suíte. Break: 100% dos mutantes mortos.",
+  "thresholds": { "break": 100 },
+  "mutantes": [
+    { "nome": "virada um mês depois", "de": "\"2027-03-01\"", "para": "\"2027-04-01\"" },
+    { "nome": "risco vira ok sem cláusula", "de": "?\"risco\":cruza?\"atenção\":\"ok\"", "para": "?\"ok\":cruza?\"atenção\":\"ok\"" },
+    { "nome": "tributo dividido por mil", "de": "valor*alíquota/100", "para": "valor*alíquota/1000" }
+  ]
+}

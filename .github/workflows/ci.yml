@@ -13,12 +13,112 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with: {persist-credentials: false}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with: {node-version: 24.24.0}
-      - run: npm test
+        with: {node-version: 24.24.0, cache: npm}
+      - run: npm ci --ignore-scripts
+      - run: npm run test:coverage
       - run: npm run lint
+      - run: npm run typecheck
       - run: npm run check:frescor
+      - run: npm run contrato-dados
       - run: npm run fuzz
       - run: npm run perf-budget
       - run: npm run links
       - run: npm run design-lint
-      - run: python3 -m compileall -q scripts src 2>/dev/null || true
+      - run: npm run mutation
+  gate-visual:
+    name: gate-visual
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: {node-version: 24.24.0, cache: npm}
+      - run: npm ci --ignore-scripts
+      - name: Confirmar Chrome pré-instalado no runner
+        run: command -v google-chrome || command -v chromium || { echo "Chrome não encontrado no runner"; exit 1; }
+      - name: Servir a calculadora como o Pages serve
+        run: |
+          node scripts/serve.mjs > /tmp/serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
+          curl -sf http://127.0.0.1:4173/ > /dev/null
+      - name: Console silencioso, axe e regressão visual
+        env:
+          CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+          APP_URL: http://127.0.0.1:4173/
+        run: npm run gate-visual
+      - name: Guardar diff visual em caso de falha
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: diff-visual
+          path: |
+            tests/visual/diff-*.png
+            tests/visual/atual-*.png
+          if-no-files-found: ignore
+          retention-days: 30
+  console-check:
+    name: console-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: {node-version: 24.24.0, cache: npm}
+      - run: npm ci --ignore-scripts
+      - name: Servir a calculadora
+        run: |
+          node scripts/serve.mjs > /tmp/serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
+          curl -sf http://127.0.0.1:4173/ > /dev/null
+      - name: Console silencioso no fluxo principal
+        env:
+          CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+          APP_URL: http://127.0.0.1:4173/
+        run: npm run console-check
+  dependencias:
+    name: dependencias
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: {node-version: 24.24.0, cache: npm}
+      - name: Auditoria de dependências npm
+        run: npm audit --audit-level=high
+  sbom:
+    name: sbom
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: {persist-credentials: false}
+      - name: Gerar SBOM CycloneDX
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+      - name: Guardar SBOM
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: sbom-cyclonedx
+          path: sbom.cdx.json
+          if-no-files-found: error
+  socket:
+    name: socket
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: {node-version: 24.24.0, cache: npm}
+      - name: Socket Firewall gratuito
+        uses: SocketDev/action@ba6de6cc0565af1f42295590380973573297e31f # v1.3.2
+        with:
+          mode: firewall-free
+      - name: Instalar dependências sob o firewall
+        run: sfw npm ci --ignore-scripts
